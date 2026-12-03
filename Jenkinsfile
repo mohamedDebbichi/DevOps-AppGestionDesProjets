@@ -1,6 +1,6 @@
 pipeline {
     agent any
-    //test webhooks
+    
     triggers {
         cron('H H/10 * * *')
     }
@@ -49,7 +49,20 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 dir('backend') {
-                    sh 'docker build -t backend-app:latest .'
+                    sh 'docker build -t studentmang-app .'
+                }
+            }
+        }
+        
+        stage('Push to Docker Hub') {
+            steps {
+                dir('backend') {
+                    script {
+                        docker.withRegistry('', 'docker-hub-credentials') {
+                            sh 'docker tag studentmang-app mohamedazizdebbichi/studentmang-app:latest'
+                            sh 'docker push mohamedazizdebbichi/studentmang-app:latest'
+                        }
+                    }
                 }
             }
         }
