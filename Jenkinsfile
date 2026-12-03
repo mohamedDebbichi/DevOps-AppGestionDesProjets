@@ -57,11 +57,10 @@ pipeline {
         stage('Push to Docker Hub') {
             steps {
                 dir('backend') {
-                    script {
-                        docker.withRegistry('', 'docker-hub-credentials') {
-                            sh 'docker tag studentmang-app mohamedazizdebbichi/studentmang-app:latest'
-                            sh 'docker push mohamedazizdebbichi/studentmang-app:latest'
-                        }
+                    withCredentials([usernamePassword(credentialsId: 'docker-hub-credentials', passwordVariable: 'DOCKER_PASS', usernameVariable: 'DOCKER_USER')]) {
+                        sh 'echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin'
+                        sh 'docker tag studentmang-app $DOCKER_USER/studentmang-app:latest'
+                        sh 'docker push $DOCKER_USER/studentmang-app:latest'
                     }
                 }
             }
